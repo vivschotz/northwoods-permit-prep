@@ -1,0 +1,453 @@
+<!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Northwoods Trail: Permit Prep — Wisconsin Forest 3D Arcade</title>
+<!-- ... existing code ... -->
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1911;
+    }
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+      letter-spacing: 0.04em;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .touch-control-btn {
+      touch-action: none;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .touch-control-btn.is-pressed {
+      transform: scale(0.94);
+    }
+    @keyframes pulseBlink {
+<!-- ... existing code ... -->
+      <div class="flex items-center gap-2">
+        <button id="btn-highscores-hud" class="bg-slate-950/90 hover:bg-slate-800 active:scale-95 transition border border-amber-500/40 rounded-2xl px-3 py-2.5 min-h-[44px] text-xs font-bold text-amber-300 shadow-lg flex items-center gap-1.5">
+          <span>🏆</span>
+          <span class="font-arcade text-[9px] hidden sm:inline">HI-SCORES</span>
+        </button>
+
+        <button id="btn-study-hud" class="bg-slate-950/90 hover:bg-slate-800 active:scale-95 transition border border-emerald-500/40 rounded-2xl px-3 py-2.5 min-h-[44px] text-xs font-bold text-emerald-300 shadow-lg flex items-center gap-1.5">
+          <span>📘</span>
+          <span class="hidden sm:inline">Study Guide</span>
+        </button>
+
+        <button id="btn-toggle-touch-hud" title="Toggle On-Screen iPad Touch Controls (Auto / On / Off)" class="bg-slate-950/90 hover:bg-slate-800 active:scale-95 transition border border-sky-400/40 rounded-2xl px-3 py-2.5 min-h-[44px] text-xs font-bold text-sky-300 shadow-lg flex items-center gap-1.5">
+          <span>🎮</span>
+          <span id="touch-hud-mode-label" class="font-arcade text-[8px] sm:text-[9px]">TOUCH: AUTO</span>
+        </button>
+      </div>
+    </div>
+<!-- ... existing code ... -->
+  <!-- BOTTOM ON-SCREEN TOUCH / MOUSE CONTROLS & KEYBOARD HINT -->
+  <div id="hud-bottom" class="hidden fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-end justify-between pointer-events-none select-none">
+    <!-- Left Cluster: Turn Signals & Large Ergonomic Steering Pads -->
+    <div id="touch-cluster-left" class="flex flex-col gap-2.5 pointer-events-auto">
+      <div class="flex gap-2.5">
+        <button id="touch-sig-left" type="button" class="touch-control-btn min-h-[48px] px-3.5 sm:px-4 bg-slate-950/75 backdrop-blur-md border-2 border-amber-400/40 rounded-2xl text-xs sm:text-sm font-black text-amber-300 shadow-xl flex items-center justify-center gap-1.5">
+          <span>◀</span>
+          <span class="font-arcade text-[9px] sm:text-[10px]">SIG</span>
+        </button>
+        <button id="touch-sig-right" type="button" class="touch-control-btn min-h-[48px] px-3.5 sm:px-4 bg-slate-950/75 backdrop-blur-md border-2 border-amber-400/40 rounded-2xl text-xs sm:text-sm font-black text-amber-300 shadow-xl flex items-center justify-center gap-1.5">
+          <span class="font-arcade text-[9px] sm:text-[10px]">SIG</span>
+          <span>▶</span>
+        </button>
+      </div>
+      <div class="flex gap-3">
+        <button id="touch-left" type="button" aria-label="Steer Left" class="touch-control-btn w-20 h-20 sm:w-24 sm:h-24 bg-slate-950/75 backdrop-blur-md border-2 border-slate-500/60 rounded-3xl flex flex-col items-center justify-center text-2xl sm:text-3xl font-black text-white shadow-2xl">
+          <span>◀</span>
+          <span class="font-arcade text-[8px] text-slate-400 mt-1">LEFT</span>
+        </button>
+        <button id="touch-right" type="button" aria-label="Steer Right" class="touch-control-btn w-20 h-20 sm:w-24 sm:h-24 bg-slate-950/75 backdrop-blur-md border-2 border-slate-500/60 rounded-3xl flex flex-col items-center justify-center text-2xl sm:text-3xl font-black text-white shadow-2xl">
+          <span>▶</span>
+          <span class="font-arcade text-[8px] text-slate-400 mt-1">RIGHT</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Keyboard Legend (shown on desktop / non-touch mode) -->
+    <div id="desktop-keyboard-hint" class="hidden md:flex items-center gap-3 bg-slate-950/75 backdrop-blur-md border border-slate-800 rounded-full px-4 py-1.5 text-xs text-slate-300">
+      <span><strong class="text-white">W / ↑</strong> Gas</span>
+      <span>•</span>
+      <span><strong class="text-white">S / ↓</strong> Brake</span>
+      <span>•</span>
+      <span><strong class="text-white">A / D</strong> Steer</span>
+      <span>•</span>
+      <span><strong class="text-white">Q / E</strong> Blinkers</span>
+      <span>•</span>
+      <span><strong class="text-white">Space</strong> Quick Stop</span>
+    </div>
+
+    <!-- Right Cluster: Ergonomic Brake & Gas Pedals for Right-Thumb Play -->
+    <div id="touch-cluster-right" class="flex gap-3 pointer-events-auto">
+      <button id="touch-brake" type="button" aria-label="Brake Pedal" class="touch-control-btn w-20 h-24 sm:w-24 sm:h-28 bg-red-950/80 backdrop-blur-md border-2 border-red-400/70 rounded-3xl flex flex-col items-center justify-center font-black text-red-100 shadow-2xl">
+        <span class="text-xl sm:text-2xl mb-0.5">🛑</span>
+        <span class="font-arcade text-[10px] sm:text-xs tracking-tight">BRAKE</span>
+        <span class="text-[10px] text-red-300/80 font-bold mt-1">S / ↓</span>
+      </button>
+      <button id="touch-gas" type="button" aria-label="Gas Pedal" class="touch-control-btn w-20 h-24 sm:w-24 sm:h-28 bg-emerald-950/80 backdrop-blur-md border-2 border-emerald-400/75 rounded-3xl flex flex-col items-center justify-center font-black text-emerald-100 shadow-2xl">
+        <span class="text-xl sm:text-2xl mb-0.5">⚡</span>
+        <span class="font-arcade text-[10px] sm:text-xs tracking-tight">GAS</span>
+        <span class="text-[10px] text-emerald-300/80 font-bold mt-1">W / ↑</span>
+      </button>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-start-game" class="flex-1 min-h-[52px] bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] transition text-slate-950 font-black text-base py-3.5 px-5 rounded-2xl shadow-lg shadow-emerald-500/25">
+          Insert Coin / Start Drive →
+        </button>
+        <button id="btn-open-highscores-start" class="min-h-[52px] bg-amber-500/20 hover:bg-amber-500/30 active:scale-[0.99] transition border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-1.5">
+          <span>🏆</span>
+          <span class="font-arcade text-[10px]">HI-SCORES</span>
+        </button>
+        <button id="btn-open-study-start" class="min-h-[52px] bg-slate-800 hover:bg-slate-700 active:scale-[0.99] transition border border-slate-600 text-white font-bold text-xs sm:text-sm py-3.5 px-4 rounded-2xl">
+          📘 Study Rules
+        </button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+      <button id="btn-quiz-continue" class="hidden w-full min-h-[52px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-6 rounded-2xl transition shadow-lg">
+        Continue Down the Trail →
+      </button>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+        <button id="btn-close-study" class="min-h-[48px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2.5 rounded-xl text-sm">
+          ✕ Close
+        </button>
+      </div>
+<!-- ... existing code ... -->
+        <button id="btn-close-highscores" class="min-h-[48px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold px-4 py-2.5 rounded-xl text-sm">
+          ✕ Close
+        </button>
+      </div>
+<!-- ... existing code ... -->
+          <!-- Slot 0 -->
+          <div class="flex flex-col items-center gap-1.5">
+            <button type="button" data-slot="0" data-dir="1" class="initial-spin w-14 h-12 bg-slate-800 hover:bg-emerald-600 active:bg-emerald-500 rounded-xl font-bold text-base">▲</button>
+            <div id="initial-char-0" class="font-arcade text-2xl sm:text-3xl text-amber-400 bg-slate-950 border-2 border-amber-400/70 rounded-xl w-14 h-14 flex items-center justify-center shadow-inner">O</div>
+            <button type="button" data-slot="0" data-dir="-1" class="initial-spin w-14 h-12 bg-slate-800 hover:bg-emerald-600 active:bg-emerald-500 rounded-xl font-bold text-base">▼</button>
+          </div>
+          <!-- Slot 1 -->
+          <div class="flex flex-col items-center gap-1.5">
+            <button type="button" data-slot="1" data-dir="1" class="initial-spin w-14 h-12 bg-slate-800 hover:bg-emerald-600 active:bg-emerald-500 rounded-xl font-bold text-base">▲</button>
+            <div id="initial-char-1" class="font-arcade text-2xl sm:text-3xl text-amber-400 bg-slate-950 border-2 border-amber-400/70 rounded-xl w-14 h-14 flex items-center justify-center shadow-inner">L</div>
+            <button type="button" data-slot="1" data-dir="-1" class="initial-spin w-14 h-12 bg-slate-800 hover:bg-emerald-600 active:bg-emerald-500 rounded-xl font-bold text-base">▼</button>
+          </div>
+          <!-- Slot 2 -->
+          <div class="flex flex-col items-center gap-1.5">
+            <button type="button" data-slot="2" data-dir="1" class="initial-spin w-14 h-12 bg-slate-800 hover:bg-emerald-600 active:bg-emerald-500 rounded-xl font-bold text-base">▲</button>
+            <div id="initial-char-2" class="font-arcade text-2xl sm:text-3xl text-amber-400 bg-slate-950 border-2 border-amber-400/70 rounded-xl w-14 h-14 flex items-center justify-center shadow-inner">L</div>
+            <button type="button" data-slot="2" data-dir="-1" class="initial-spin w-14 h-12 bg-slate-800 hover:bg-emerald-600 active:bg-emerald-500 rounded-xl font-bold text-base">▼</button>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 mb-3">Tip: Tap ▲ / ▼ or type 3 letters on your keyboard</div>
+        <button id="btn-save-highscore" class="w-full sm:w-auto min-h-[48px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-arcade text-xs py-3.5 px-6 rounded-xl shadow-lg transition">
+          SAVE TO HI-SCORES ★
+        </button>
+      </div>
+<!-- ... existing code ... -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-play-again" class="flex-1 min-h-[52px] bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-5 rounded-2xl shadow-lg">
+          Drive Another Round ↻
+        </button>
+        <button id="btn-view-board-finish" class="min-h-[52px] bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold py-3.5 px-4 rounded-2xl text-xs">
+          🏆 Leaderboard
+        </button>
+        <button id="btn-study-finish" class="min-h-[52px] bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold py-3.5 px-4 rounded-2xl text-xs">
+          📘 Study Rules
+        </button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+    const keys = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+      brake: false
+    };
+
+    const touchInput = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
+
+    // Touch HUD display mode: 'AUTO' | 'ON' | 'OFF'
+    let touchHudMode = 'AUTO';
+
+    function isCoarseTouchDevice() {
+      return (
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0
+      );
+    }
+
+    function applyTouchHudVisibility() {
+      const showTouch =
+        touchHudMode === 'ON' ||
+        (touchHudMode === 'AUTO' && isCoarseTouchDevice());
+
+      const leftCluster = document.getElementById('touch-cluster-left');
+      const rightCluster = document.getElementById('touch-cluster-right');
+      const desktopHint = document.getElementById('desktop-keyboard-hint');
+      const modeLabel = document.getElementById('touch-hud-mode-label');
+
+      if (modeLabel) {
+        modeLabel.textContent = `TOUCH: ${touchHudMode}`;
+      }
+
+      if (showTouch) {
+        leftCluster.classList.remove('hidden');
+        rightCluster.classList.remove('hidden');
+        if (desktopHint) {
+          desktopHint.classList.remove('md:flex');
+          desktopHint.classList.add('hidden');
+        }
+      } else {
+        leftCluster.classList.add('hidden');
+        rightCluster.classList.add('hidden');
+        if (desktopHint) {
+          desktopHint.classList.remove('hidden');
+          desktopHint.classList.add('md:flex');
+        }
+      }
+    }
+
+    // Wisconsin Northwoods Speed Zones
+<!-- ... existing code ... -->
+    function updateSignalUI() {
+      const indL = document.getElementById('indicator-left');
+      const indR = document.getElementById('indicator-right');
+      const touchSigL = document.getElementById('touch-sig-left');
+      const touchSigR = document.getElementById('touch-sig-right');
+
+      if (state.leftSignal) {
+        indL.className = 'w-8 h-8 rounded-xl bg-amber-500/25 border border-amber-400 flex items-center justify-center text-amber-400 font-black text-base blinker-active';
+        if (touchSigL) {
+          touchSigL.className = 'touch-control-btn min-h-[48px] px-3.5 sm:px-4 bg-amber-500/35 backdrop-blur-md border-2 border-amber-400 rounded-2xl text-xs sm:text-sm font-black text-amber-200 shadow-xl flex items-center justify-center gap-1.5 blinker-active';
+        }
+      } else {
+        indL.className = 'w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 font-black text-base';
+        if (touchSigL) {
+          touchSigL.className = 'touch-control-btn min-h-[48px] px-3.5 sm:px-4 bg-slate-950/75 backdrop-blur-md border-2 border-amber-400/40 rounded-2xl text-xs sm:text-sm font-black text-amber-300 shadow-xl flex items-center justify-center gap-1.5';
+        }
+      }
+      if (state.rightSignal) {
+        indR.className = 'w-8 h-8 rounded-xl bg-amber-500/25 border border-amber-400 flex items-center justify-center text-amber-400 font-black text-base blinker-active';
+        if (touchSigR) {
+          touchSigR.className = 'touch-control-btn min-h-[48px] px-3.5 sm:px-4 bg-amber-500/35 backdrop-blur-md border-2 border-amber-400 rounded-2xl text-xs sm:text-sm font-black text-amber-200 shadow-xl flex items-center justify-center gap-1.5 blinker-active';
+        }
+      } else {
+        indR.className = 'w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-slate-500 font-black text-base';
+        if (touchSigR) {
+          touchSigR.className = 'touch-control-btn min-h-[48px] px-3.5 sm:px-4 bg-slate-950/75 backdrop-blur-md border-2 border-amber-400/40 rounded-2xl text-xs sm:text-sm font-black text-amber-300 shadow-xl flex items-center justify-center gap-1.5';
+        }
+      }
+    }
+<!-- ... existing code ... -->
+    function openCheckpointQuiz(checkpointNum, wasCleanStop) {
+      state.mode = 'QUIZ';
+      state.speed = 0;
+      keys.up = keys.down = keys.left = keys.right = keys.brake = false;
+      touchInput.up = touchInput.down = touchInput.left = touchInput.right = false;
+      document.querySelectorAll('.touch-control-btn').forEach(el => el.classList.remove('is-pressed'));
+      stopApproachBanner.classList.add('hidden');
+<!-- ... existing code ... -->
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full min-h-[52px] text-left bg-slate-800/90 hover:bg-slate-700/90 active:bg-slate-600 border border-slate-600 rounded-2xl px-4 py-3.5 text-sm sm:text-base font-semibold text-white transition flex items-start gap-3';
+        btn.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-700 text-xs font-black text-emerald-300 shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => handleAnswerSelect(idx));
+        optionsContainer.appendChild(btn);
+      });
+<!-- ... existing code ... -->
+      document.getElementById('highscores-modal').classList.add('hidden');
+      hudTop.classList.remove('hidden');
+      hudBottom.classList.remove('hidden');
+      applyTouchHudVisibility();
+      showToast('🌲 Welcome to the Wisconsin Northwoods! Watch speed signs & STOP lines.', 'good');
+    }
+<!-- ... existing code ... -->
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+      if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+      if (e.code === 'Space') keys.brake = false;
+    });
+
+    // Multi-touch Pointer Event Binding so holding Gas + tapping Left/Right Steer works simultaneously on iPad
+    function bindMultiTouchControl(elId, inputProp, activeClasses) {
+      const el = document.getElementById(elId);
+      const activePointers = new Set();
+
+      const setPressedState = (pressed) => {
+        touchInput[inputProp] = pressed;
+        if (pressed) {
+          el.classList.add('is-pressed', ...activeClasses);
+        } else {
+          el.classList.remove('is-pressed', ...activeClasses);
+        }
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        activePointers.add(e.pointerId);
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        setPressedState(true);
+      });
+
+      const releasePointer = (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.delete(e.pointerId);
+        }
+        if (activePointers.size === 0) {
+          setPressedState(false);
+        }
+      };
+
+      el.addEventListener('pointerup', releasePointer);
+      el.addEventListener('pointercancel', releasePointer);
+      el.addEventListener('lostpointercapture', releasePointer);
+    }
+
+    bindMultiTouchControl('touch-gas', 'up', ['bg-emerald-500/80', 'border-emerald-200', 'shadow-emerald-500/40']);
+    bindMultiTouchControl('touch-brake', 'down', ['bg-red-600/85', 'border-red-200', 'shadow-red-500/40']);
+    bindMultiTouchControl('touch-left', 'left', ['bg-sky-500/70', 'border-sky-300', 'shadow-sky-500/40']);
+    bindMultiTouchControl('touch-right', 'right', ['bg-sky-500/70', 'border-sky-300', 'shadow-sky-500/40']);
+
+    function toggleLeftSignal() {
+      state.leftSignal = !state.leftSignal;
+      if (state.leftSignal) state.rightSignal = false;
+      updateSignalUI();
+    }
+    function toggleRightSignal() {
+      state.rightSignal = !state.rightSignal;
+      if (state.rightSignal) state.leftSignal = false;
+      updateSignalUI();
+    }
+
+    document.getElementById('touch-sig-left').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      toggleLeftSignal();
+    });
+    document.getElementById('touch-sig-right').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      toggleRightSignal();
+    });
+
+    // Cycle Touch HUD Mode: AUTO -> ON -> OFF
+    document.getElementById('btn-toggle-touch-hud').addEventListener('click', () => {
+      const order = ['AUTO', 'ON', 'OFF'];
+      const nextIdx = (order.indexOf(touchHudMode) + 1) % order.length;
+      touchHudMode = order[nextIdx];
+      applyTouchHudVisibility();
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+<!-- ... existing code ... -->
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      applyTouchHudVisibility();
+    });
+
+    /**
+     * =========================================================================
+     * 7. MAIN SIMULATION & RENDER LOOP
+     * =========================================================================
+     */
+    let prevTime = performance.now();
+
+    function updateDrivingPhysics(dt) {
+      const maxSpeedMs = 27.0; // ~60 MPH top speed
+      const accelRate = 11.5;
+      const brakeRate = 22.0;
+      const handbrakeRate = 34.0;
+      const dragRate = 3.2;
+
+      const isGasPressed = keys.up || touchInput.up;
+      const isBrakePressed = keys.down || touchInput.down;
+      const isLeftPressed = keys.left || touchInput.left;
+      const isRightPressed = keys.right || touchInput.right;
+
+      if (isGasPressed) {
+        state.speed += accelRate * dt;
+      } else {
+        state.speed -= dragRate * dt;
+      }
+
+      if (isBrakePressed) {
+        state.speed -= brakeRate * dt;
+      }
+      if (keys.brake) {
+        state.speed -= handbrakeRate * dt;
+      }
+
+      state.speed = Math.max(0, Math.min(maxSpeedMs, state.speed));
+      state.distanceZ += state.speed * dt;
+
+      const steerSpeed = 7.2 * Math.min(1, state.speed / 4.5 + 0.15);
+      if (isLeftPressed) {
+        state.carX -= steerSpeed * dt;
+        state.carHeading = THREE.MathUtils.lerp(state.carHeading, 0.16, 8 * dt);
+      } else if (isRightPressed) {
+        state.carX += steerSpeed * dt;
+        state.carHeading = THREE.MathUtils.lerp(state.carHeading, -0.16, 8 * dt);
+      } else {
+        state.carHeading = THREE.MathUtils.lerp(state.carHeading, 0, 8 * dt);
+      }
+<!-- ... existing code ... -->
+    function updateSceneVisuals(now) {
+      const roadX = getRoadCenterX(state.distanceZ);
+      const nextRoadX = getRoadCenterX(state.distanceZ + 2.0);
+      const roadSlopeAngle = Math.atan2(nextRoadX - roadX, 2.0);
+
+      const worldCarX = roadX + state.carX;
+      playerCar.position.set(worldCarX, 0, state.distanceZ);
+      playerCar.rotation.y = roadSlopeAngle + state.carHeading;
+
+      const isBraking = keys.down || touchInput.down || keys.brake;
+      const { brakeMatLeft, brakeMatRight, sigMatL, sigMatR } = playerCar.userData;
+      brakeMatLeft.emissive.setHex(isBraking ? 0xff1e1e : 0x330000);
+      brakeMatRight.emissive.setHex(isBraking ? 0xff1e1e : 0x330000);
+<!-- ... existing code ... -->
+    populateTrailSigns();
+    applyTouchHudVisibility();
+    updateSceneVisuals(performance.now());
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
